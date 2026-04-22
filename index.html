@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Birthday Surprise</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Georgia', serif;
+  background: #111;
+  overflow: hidden;
+  color: white;
+  touch-action: none;
+}
+
+/* ===== SCENE 1: THE TV ===== */
+.center {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background: radial-gradient(circle, #222, #000);
+}
+
+#tv {
+  background: #333;
+  padding: 40px;
+  border-radius: 30px;
+  border: 12px solid #222;
+  box-shadow: 0 0 50px rgba(0,0,0,0.8), inset 0 0 20px #000;
+  text-align: center;
+  width: 85%;
+  max-width: 450px;
+  position: relative;
+  z-index: 100;
+}
+
+#btnContainer {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 25px;
+}
+
+button {
+  padding: 12px 30px;
+  font-size: 20px;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  background: #444;
+  color: white;
+  transition: 0.3s;
+}
+
+#yesBtn:hover { background: #2ecc71; transform: scale(1.1); }
+#noBtn:hover { background: #e74c3c; }
+
+/* ===== CURTAIN SCENE (RESTORED DESIGN) ===== */
+#curtainScene {
+  display: none;
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: #000;
+}
+
+#curtainScene::before {
+  content: "";
+  position: absolute;
+  top: 0; width: 100%; height: 35px;
+  background: linear-gradient(to right, gold, #ffd700, gold);
+  z-index: 15;
+}
+
+.curtain {
+  position: absolute;
+  width: 50.5%; height: 100%;
+  top: 0; z-index: 10;
+  background: linear-gradient(to right, #5a0000, #8b0000, #b22222, #8b0000, #5a0000);
+  transition: transform 3s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  box-shadow: inset 0 0 50px #000;
+}
+
+.curtain::after {
+  content: "";
+  position: absolute;
+  width: 100%; height: 100%;
+  background: repeating-linear-gradient(to right, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 20px, transparent 20px, transparent 40px);
+}
+
+#leftCurtain { left: 0; }
+#rightCurtain { right: 0; }
+
+/* ===== CINEMA SCREEN ===== */
+#screen {
+  position: absolute;
+  width: 90%; height: 85%;
+  top: 7.5%; left: 5%;
+  background: #080808;
+  border: 2px solid #222;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1;
+}
+
+#chillGuyImg {
+  width: 150px;
+  max-width: 40%;
+  border-radius: 10px;
+  opacity: 0;
+  transition: 2s ease;
+  margin-bottom: 20px;
+}
+
+.rumble { animation: shake 0.1s linear infinite; }
+@keyframes shake { 0% { transform: translate(0,0); } 50% { transform: translate(2px,-2px); } 100% { transform: translate(-2px,2px); } }
+
+.reveal-text {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: 1.5s ease;
+  text-align: center;
+  margin: 5px;
+}
+
+.active { opacity: 1; transform: translateY(0); }
+
+#line1 { font-size: 7vw; color: #f1c40f; text-shadow: 0 0 15px gold; }
+#line2 { font-size: 4vw; color: white; }
+#line3 { font-size: 2.5vw; color: #888; align-self: flex-end; margin-right: 15%; }
+#line4 { font-size: 3.5vw; color: #3498db; font-style: italic; margin-top: 15px; }
+
+/* ===== ROPE ===== */
+#ropeContainer {
+  position: absolute;
+  right: 8%; top: 0;
+  z-index: 20;
+  cursor: grab;
+  text-align: center;
+}
+#rope { width: 10px; height: 180px; background: #ffd700; border-radius: 5px; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" loop>
+  <source src="john_pork.mp3" type="audio/mpeg">
+</audio>
+
+<div id="scene1" class="center">
+  <div id="tv">
+    <h2 id="tvText">Is it your birthday today?</h2>
+    <div id="btnContainer">
+      <button onclick="goYes()">YES</button>
+      <button onclick="goNo()">no</button>
+    </div>
+    <div id="liarPath" style="display:none;">
+      <p onclick="goReally()" style="color:#ff4d4d; text-decoration:underline; cursor:pointer; margin-top:15px;">No really its not my birthday today</p>
+    </div>
+  </div>
+</div>
+
+<div id="curtainScene">
+  <div id="leftCurtain" class="curtain"></div>
+  <div id="rightCurtain" class="curtain"></div>
+
+  <div id="ropeContainer">
+    <div id="rope"></div>
+    <div id="ropeText" style="color:gold; font-size:12px; font-weight:bold; margin-top:5px;">PULL</div>
+  </div>
+
+  <div id="screen">
+    <img src="Chill_guy_original_artwork.jpg" id="chillGuyImg">
+    <h1 id="line1" class="reveal-text">Happy Birthday my Divu</h1>
+    <h2 id="line2" class="reveal-text">You are the BEST violinist ever!!!</h2>
+    <div id="line3" class="reveal-text">- Your BEST fan</div>
+    <div id="line4" class="reveal-text">Much love</div>
+  </div>
+</div>
+
+<script>
+const bgMusic = document.getElementById('bgMusic');
+const rope = document.getElementById('rope');
+const ropeCont = document.getElementById('ropeContainer');
+let dragging = false;
+let triggered = false;
+
+function goYes() {
+  document.getElementById('scene1').style.display = 'none';
+  document.getElementById('curtainScene').style.display = 'block';
+  bgMusic.play().catch(() => console.log("Music interaction needed"));
+}
+
+function goNo() {
+  document.getElementById('tvText').innerText = "Liar! 😠";
+  document.getElementById('btnContainer').style.display = 'none';
+  document.getElementById('liarPath').style.display = 'block';
+  bgMusic.play();
+}
+
+function goReally() {
+  document.getElementById('tvText').innerHTML = "Got the date wrong 😭<br>FUCK";
+}
+
+/* TOUCH & MOUSE PULL LOGIC */
+function startDrag(e) {
+  dragging = true;
+  document.getElementById('ropeText').style.display = 'none';
+}
+
+function doDrag(e) {
+  if (!dragging || triggered) return;
+  let y = e.pageY || (e.touches ? e.touches[0].pageY : 0);
+  
+  if (y > 100 && y < 600) {
+    rope.style.height = y + 'px';
+  }
+  if (y > 450) {
+    triggered = true;
+    reveal();
+  }
+}
+
+function stopDrag() { dragging = false; }
+
+ropeCont.addEventListener('mousedown', startDrag);
+ropeCont.addEventListener('touchstart', startDrag);
+window.addEventListener('mousemove', doDrag);
+window.addEventListener('touchmove', doDrag);
+window.addEventListener('mouseup', stopDrag);
+window.addEventListener('touchend', stopDrag);
+
+function reveal() {
+  ropeCont.style.display = 'none';
+  document.getElementById('leftCurtain').style.transform = 'translateX(-100%)';
+  document.getElementById('rightCurtain').style.transform = 'translateX(100%)';
+  
+  const screen = document.getElementById('screen');
+  screen.classList.add('rumble');
+  setTimeout(() => screen.classList.remove('rumble'), 3000);
+
+  setTimeout(() => {
+    document.getElementById('chillGuyImg').style.opacity = '1';
+    document.getElementById('line1').classList.add('active');
+  }, 1000);
+  setTimeout(() => document.getElementById('line2').classList.add('active'), 3000);
+  setTimeout(() => document.getElementById('line3').classList.add('active'), 5000);
+  setTimeout(() => document.getElementById('line4').classList.add('active'), 7000);
+}
+</script>
+</body>
+</html>
